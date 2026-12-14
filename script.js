@@ -1,5 +1,15 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+let stars =[];
+
+for (let i = 0; i < 150; i++)
+    stars.push({
+x:Math.random() * canvas.width,
+y: Math.random() * canvas.height,
+size: Math.random() * 2 + 0.5,
+speed: Math.random() * 0.7 + 0.3})
+
+
 
              let x = 450;
         let y = 300;
@@ -8,7 +18,7 @@ const ctx = canvas.getContext("2d");
                 let shieldActive = false
                 let nextShieldTime = 0;
             ;
-        let hsieldEndTime = 0;
+        let sieldEndTime = 0;
         let shield = {
             x: 400,
             y: 100,
@@ -74,7 +84,9 @@ function movePlayer() {
 
 function gameLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawSstars();
         movePlayer();
+        increaseDifficulty;
 
     moveAsteroid();
         checkCollision();
@@ -145,6 +157,7 @@ function moveAsteroid() {
     }) 
 }
 function checkCollision() {
+    if (shieldActive) return;
     asteroids.forEach(function(asteroid) {
 
         if (gameOver) return;
@@ -194,7 +207,7 @@ asteroids.forEach(function(asteroid) {
         40);
         asteroid.y = -Math.random() * 600;
     });
-    gameLoop();
+    
 let countdown = 3;
 
 function startCountdown() {
@@ -300,6 +313,29 @@ function drawShield() {
     }
 }
 
+function drawSstars() {
+    ctx.save();
 
+    stars.forEach(function(star) {
+        ctx.globalAlpha = star.brightness;
+        ctx.fillStyle = "white";
+
+        ctx.fillRect(
+            star.x,
+            star.y,
+            star.size,
+            star.size
+        );
+        star.y += star.speed;
+
+        if (star.y > canvas.height) {
+            star.y = 0;
+            star.x = Math.random() * canvas.width;
+        }
+
+    });
+    ctx.restore();
+
+}
 
 
