@@ -1,0 +1,305 @@
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+             let x = 450;
+        let y = 300;
+     let speed = 3;
+                let difficulty = 1
+                let shieldActive = false
+                let nextShieldTime = 0;
+            ;
+        let hsieldEndTime = 0;
+        let shield = {
+            x: 400,
+            y: 100,
+
+            radius: 20,
+            speed: 1
+        }
+let lives = 3;
+         let gameOver = false;
+      let startTime = Date.now();
+     let score = 0;
+let highScore = Number(localStorage.getItem("highScore")) || 0;
+
+
+let asteroids = [];
+for (let i = 0; i < 5; i++) {
+    asteroids.push({
+        x: 20 + Math.random() * (canvas.width - 40),
+            y: -Math.random() * 600,
+        radius: 20,
+        speed: 1 + Math.random() * 1.2
+    });
+}
+
+function drawPlayer() {
+    ctx.fillStyle = "white";
+
+    ctx.beginPath();
+               ctx.moveTo(x, y - 20);
+            ctx.lineTo(x - 15, y + 15);
+    ctx.lineTo(x + 15, y + 15);
+    ctx.closePath();
+                 ctx.fill();
+}
+
+const keys = {};
+window.addEventListener("keydown", function(event) {
+    keys[event.key.toLowerCase()] = true;
+});
+
+window.addEventListener("keyup", function(event) {
+    keys[event.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", function() {
+    for (let key in keys) {
+        keys[key] = false;
+    }
+});
+
+function movePlayer() {
+    if (gameOver) return;
+
+         if (keys["w"]) y -= speed;
+    if (keys["s"]) y += speed;
+            if (keys["a"]) x -= speed;
+    if (keys["d"]) x += speed;
+
+    x = Math.max(15, Math.min(canvas.width - 15, x));
+    y = Math.max(20, Math.min(canvas.height - 15, y));
+}
+
+
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+        movePlayer();
+
+    moveAsteroid();
+        checkCollision();
+ 
+    drawAsteroid();
+    updateShield();
+    drawShield();
+
+              drawPlayer();
+       drawLives();
+           drawScore();
+    if (score > highScore) {
+        highScore = score
+        localStorage.setItem("highScore",highScore);
+
+
+    }
+
+    if (gameOver) {
+              ctx.fillStyle = "red";
+        ctx.font = "50px monospace";
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            "GAME OVER",
+
+            canvas.width / 2,
+            canvas.height / 2
+        );
+        return;
+    }
+  
+    requestAnimationFrame(gameLoop);
+    ctx.fillStyle = "gold";
+    ctx.font = "20px monospace";
+           ctx.textAlign = "center"
+    ctx.fillText(
+              "best: " + highScore,
+        canvas.width / 2,
+        30
+      
+    );
+
+}
+
+function drawAsteroid() {
+    asteroids.forEach(function(asteroid) {
+        ctx.fillStyle = "gray";
+                 ctx.beginPath();
+        ctx.arc(asteroid.x, asteroid.y,
+            asteroid.radius, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+function moveAsteroid() {
+    asteroids.forEach(function(asteroid) {
+
+        asteroid.y += asteroid.speed;
+
+        if (asteroid.y > canvas.height + asteroid.radius) {
+                 asteroid.y = -asteroid.radius;
+
+            asteroid.x = asteroid.radius +
+                Math.random() * (canvas.width - asteroid.radius * 2);
+        }
+
+    }) 
+}
+function checkCollision() {
+    asteroids.forEach(function(asteroid) {
+
+        if (gameOver) return;
+
+        let dx = x - asteroid.x;
+        let dy = y - asteroid.y;
+
+        let distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < asteroid.radius + 15) {
+            lives--;
+
+            asteroid.y = -asteroid.radius;
+            asteroid.x = 20 + Math.random() * (canvas.width - 40);
+
+            if (lives <= 0) {
+                gameOver = true;
+            }
+        }
+    });
+}
+function drawLives() {
+    ctx.fillStyle = "white";
+    ctx.font = "20px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("Lives: " + lives, 20, 30);
+}
+
+function drawScore() {
+    let seconds = Math.floor((Date.now() - startTime) / 1000);
+
+    score = seconds * 10;
+
+    ctx.fillStyle = "white";
+    ctx.font = "20px monospace";
+    ctx.textAlign = "right";
+
+    ctx.fillText("Score: " + score, canvas.width - 20, 30);
+    ctx.fillText("Time: " + seconds + "s", canvas.width - 20, 60);
+}
+gameOver = false
+
+startTime = Date.now();
+
+asteroids.forEach(function(asteroid) {
+    asteroid.x =20 + Math.random() * (canvas.width -  
+        40);
+        asteroid.y = -Math.random() * 600;
+    });
+    gameLoop();
+let countdown = 3;
+
+function startCountdown() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawPlayer();
+
+    ctx.textAlign = "center";
+         ctx.font = "bold 80px monospace";
+
+            if (countdown > 0) {
+              ctx.fillStyle = "white";
+  
+               ctx.fillText(
+             countdown,
+                   canvas.width / 2,
+              canvas.height / 2 - 80
+         );
+        countdown--;
+
+
+
+                setTimeout(startCountdown, 1000);
+
+    } else {
+        ctx.fillStyle = "lime"
+
+
+
+               ctx.fillText(
+               "GO!",
+            canvas.width / 2,
+                   canvas.height / 2 - 80
+        );
+
+          setTimeout(function() {
+                  startTime = Date.now();
+            gameLoop();
+        }      , 500);
+        }
+}
+
+startCountdown();
+
+function increaseDifficulty() {
+                      let seconds = Math.floor((Date.now() - startTime) / 1000);
+          
+
+
+       let newDifficulty = Math.floor(seconds / 30) + 1;
+
+    if (newDifficulty > difficulty && difficulty < 15) {
+        difficulty++;
+
+        if (difficulty % 2 === 0) {
+            asteroids.push({
+                x: 20 + Math.random() * (canvas.width - 40),
+                y: -30,
+                   radius: 20,
+                             speed: 1 + Math.random() * 1.2
+            });       
+        }
+
+                    asteroids.forEach(function(asteroid) {
+            asteroid.speed = Math.min(asteroid.speed + 0.15, 5);
+             });
+    }
+}
+  
+function drawShield() {
+    ctx.save();
+
+    ctx.shadowColor = "cyan";
+          ctx.shadowBlur = 25;
+
+                     ctx.fillStyle = "cyan";
+             ctx.beginPath();
+            ctx.arc(shield.x, shield.y,
+        shield.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "black";
+             ctx.font = "bold 22px monospace";
+    ctx.textAlign = "center";
+          ctx.fillText("S", shield.x, shield.y + 7);
+
+    ctx.restore();
+}
+
+
+
+     function updateShield() {
+           if (Date.now() < nextShieldTime) return;
+   
+    shield.y += shield.speed;
+
+             if (shield.y > canvas.height + shield.radius) {
+            shield.y = -shield.radius;
+
+            shield.x = 25 + Math.random() * (canvas.width - 50);
+
+             nextShieldTime = Date.now() + 10000;
+    }
+}
+
+
+
+
