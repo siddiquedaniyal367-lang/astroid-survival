@@ -7,6 +7,7 @@ for (let i = 0; i < 150; i++)
 x:Math.random() * canvas.width,
 y: Math.random() * canvas.height,
 size: Math.random() * 2 + 0.5,
+brightness: Math.random() * 0.7 + 0.3,
 speed: Math.random() * 0.7 + 0.3})
 
 
@@ -18,7 +19,7 @@ speed: Math.random() * 0.7 + 0.3})
                 let shieldActive = false
                 let nextShieldTime = 0;
             ;
-        let sieldEndTime = 0;
+        let shieldEndTime = 0;
         let shield = {
             x: 400,
             y: 100,
@@ -86,16 +87,27 @@ function gameLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawSstars();
         movePlayer();
-        increaseDifficulty;
+        increaseDifficulty();
 
     moveAsteroid();
-        checkCollision();
- 
-    drawAsteroid();
     updateShield();
-    drawShield();
+        checkCollision();
+         drawAsteroid();
+        drawShield();
 
               drawPlayer();
+              if (shieldActive) {
+                ctx.strokeStyle ="cyan";
+                ctx.lineWidth = 3;
+                ctx.shadowColor = "cyan";
+                ctx.shadowBlur = 20;
+
+                ctx.beginPath();
+                ctx.arc(x, y, 32, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.restore();
+              }
        drawLives();
            drawScore();
     if (score > highScore) {
@@ -300,18 +312,30 @@ function drawShield() {
 
 
      function updateShield() {
+        const now = Date.now();
+        if (Date.now() >= shieldEndTime)
+        {shieldActive = false}
            if (Date.now() < nextShieldTime) return;
    
     shield.y += shield.speed;
+          let distance = Math.hypot(x - shield.x, y - shield.y);
+          if(distance < shield.radius + 15) {
+            shieldActive = true;
+            shieldEndTime = Date.now() + 5000;
 
-             if (shield.y > canvas.height + shield.radius) {
             shield.y = -shield.radius;
-
             shield.x = 25 + Math.random() * (canvas.width - 50);
 
-             nextShieldTime = Date.now() + 10000;
-    }
-}
+            nextShieldTime = Date.now() + 10000;}
+          if (shield.y > canvas.height + shield.radius) {
+            shield.y = -shield.radius;
+            shield.x = 25 + Math.random() * (canvas.width - 50);
+            nextShieldTime = Date.now() + 10000
+          }
+
+          }
+        
+
 
 function drawSstars() {
     ctx.save();
