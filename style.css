@@ -9,5 +9,29 @@ body{
 canvas {
     background-color: black;
     border: 2px solid white;
-    
+}
+.intro p{
+    color: #c6c6df;
+    max-width: center;
+    line-height: 1.8;
+    font-size: 18px;
+}
+
+#startButton {
+    background: transparent;
+    color: cyan;
+    border: 2px solid cyan;
+    padding: 15px 35px;
+    font-family: monospace;
+    font-size: 18px;
+    cursor: pointer;
+    margin-top: 25px;
+
+}
+#startButton:hover {
+    background: cyan;
+    color: black;
+}
+#game {
+    display: none;
 }

@@ -29,6 +29,9 @@ speed: Math.random() * 0.7 + 0.3})
         }
 let lives = 3;
          let gameOver = false;
+         let gameStarted = false;
+         canvas.style.display = "block";
+         canvas.style.margin = "auto";
       let startTime = Date.now();
      let score = 0;
 let highScore = Number(localStorage.getItem("highScore")) || 0;
@@ -43,16 +46,43 @@ for (let i = 0; i < 5; i++) {
         speed: 1 + Math.random() * 1.2
     });
 }
+  function drawPlayer() {
+    const ship =[
+       "000010000",
+        "000111000",
+        "000121000",
+        "001121100",
+        "001222100",
+        "011111110",
+        "113111311",
+        "110111011",
+        "000303000",
+      "000404000"
+    ];
+    const colors = {
+        1: "#ffffff",
+        2: "#00eaff",
+        3: "#ff4545",
+        4: "#ffad33"
 
-function drawPlayer() {
-    ctx.fillStyle = "white";
+    };
+    let pixel = 3;
+    for (let row = 0; row < ship.length; row++) {
+        for (let col = 0; col < ship[row].length; col++) {
+            let block = ship[row][col];
 
-    ctx.beginPath();
-               ctx.moveTo(x, y - 20);
-            ctx.lineTo(x - 15, y + 15);
-    ctx.lineTo(x + 15, y + 15);
-    ctx.closePath();
-                 ctx.fill();
+            if (block!== "0" ) {
+                ctx.fillStyle = colors[block];
+
+                ctx.fillRect(
+                    x + (col - 4.5) * pixel,
+                    y + (row - 5) * pixel,
+                    pixel,
+                    pixel
+                );
+            }
+        }
+    }
 }
 
 const keys = {};
@@ -84,6 +114,7 @@ function movePlayer() {
 
 
 function gameLoop() {
+  if (!gameStarted) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawSstars();
         movePlayer();
@@ -221,8 +252,17 @@ asteroids.forEach(function(asteroid) {
     });
     
 let countdown = 3;
+document.getElementById("startButton")
+.addEventListener("click", function() {
+    gameStarted = true;
+    canvas.style.display = "block";
+    canvas.style.margin = "auto";
+    document.getElementById("intro").style.display = "none";
+    startCountdown();
+    if (!gameStarted) return;
+}, { once: true });
 
-function startCountdown() {
+                 function startCountdown(){
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     drawPlayer();
