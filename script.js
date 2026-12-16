@@ -1,5 +1,27 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+const audioCtx = new AudioContext();
+
+function playSound(frequency, duration, type) {
+    const oscillator = audioCtx.createOscillator();
+    const volume = audioCtx.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+
+    oscillator.connect(volume);
+    volume.connect(audioCtx.destination);
+
+    volume.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    volume.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + duration
+    );
+
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + duration);
+}
+
 let stars =[];
 
 for (let i = 0; i < 150; i++)
@@ -339,12 +361,14 @@ function checkCollision() {
 
         if (distance < asteroid.radius * 0.88 + 12) {
             lives--;
+            explosionSound();
 
             asteroid.y = -asteroid.radius;
             asteroid.x = 20 + Math.random() * (canvas.width - 40);
 
             if (lives <= 0) {
                 gameOver = true;
+                gameOverSound();
             }
         }
     });
@@ -385,11 +409,14 @@ document.getElementById("startButton")
     canvas.style.display = "block";
     canvas.style.margin = "auto";
     document.getElementById("intro").style.display = "none";
+    audioCtx.resume();
     startCountdown();
-    if (!gameStarted) return;
+    audioCtx.resume();
+   
 }, { once: true });
 
                  function startCountdown(){
+                    
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     drawPlayer();
@@ -398,6 +425,8 @@ document.getElementById("startButton")
          ctx.font = "bold 80px monospace";
 
             if (countdown > 0) {
+                playSound(440, 0.2, "sine");
+
               ctx.fillStyle = "white";
   
                ctx.fillText(
@@ -405,13 +434,17 @@ document.getElementById("startButton")
                    canvas.width / 2,
               canvas.height / 2 - 80
          );
-        countdown--;
 
 
 
-                setTimeout(startCountdown, 1000);
+countdown--;
+setTimeout(startCountdown, 1000);
+
 
     } else {
+        
+    playSound(880, 0.5, "sine");
+    ctx.fillStyle = "lime";
         ctx.fillStyle = "lime"
 
 
@@ -429,7 +462,7 @@ document.getElementById("startButton")
         }
 }
 
-startCountdown();
+
 
 function increaseDifficulty() {
                       let seconds = Math.floor((Date.now() - startTime) / 1000);
@@ -592,3 +625,35 @@ function createRockShape(asteroid) {
     }
 }
 
+function explosionSound() {
+    const buffer = audioCtx.createBuffer(
+        1, audioCtx.sampleRate * 0.4, audioCtx.sampleRate
+    );
+
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1)
+            * Math.pow(1 - i / data.length, 3);
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 500;
+
+    noise.connect(filter);
+    filter.connect(audioCtx.destination);
+    noise.start();
+}
+   
+
+
+function gameOverSound() {
+    playSound(400, 0.4, "triangle");
+    setTimeout(() => playSound(300, 0.4, "triangle"), 200);
+    setTimeout(() => playSound(200, 0.4, "triangle"), 400);
+    setTimeout(() => playSound(100, 0.8, "triangle"), 600);
+}
